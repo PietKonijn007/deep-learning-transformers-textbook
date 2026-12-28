@@ -15,7 +15,6 @@ const elements = {
     searchInput: document.getElementById('search'),
     prevBtn: document.getElementById('prev-chapter'),
     nextBtn: document.getElementById('next-chapter'),
-    themeToggle: document.getElementById('theme-toggle'),
     loadingBar: document.getElementById('loading-bar'),
     tocToggle: document.getElementById('toc-toggle'),
     chapterToc: document.getElementById('chapter-toc'),
@@ -41,29 +40,7 @@ function hideLoading() {
 async function init() {
     await loadChapters();
     setupEventListeners();
-    initTheme();
     loadChapterFromURL();
-}
-
-// Initialize theme
-function initTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
-}
-
-// Toggle theme
-function toggleTheme() {
-    const currentTheme = document.documentElement.getAttribute('data-theme');
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    updateThemeIcon(newTheme);
-}
-
-// Update theme icon
-function updateThemeIcon(theme) {
-    elements.themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
 }
 
 // Toggle TOC
@@ -76,7 +53,7 @@ function generateChapterToc() {
     const headings = elements.chapterContent.querySelectorAll('h2, h3');
     
     if (headings.length === 0) {
-        elements.tocContent.innerHTML = '<p style="color: #666;">No sections found</p>';
+        elements.tocContent.innerHTML = '<p class="loading">No sections found</p>';
         return;
     }
     
@@ -206,7 +183,7 @@ function setupEventListeners() {
             loadChapter(chapterId, index);
             
             // Close sidebar on mobile
-            if (window.innerWidth <= 768) {
+            if (window.innerWidth <= 860) {
                 elements.sidebar.classList.remove('open');
             }
         }
@@ -242,7 +219,7 @@ function setupEventListeners() {
     
     // Close sidebar when clicking outside on mobile
     document.addEventListener('click', (e) => {
-        if (window.innerWidth <= 768 && 
+        if (window.innerWidth <= 860 && 
             elements.sidebar.classList.contains('open') &&
             !elements.sidebar.contains(e.target) &&
             !elements.sidebarToggle.contains(e.target) &&
@@ -250,9 +227,6 @@ function setupEventListeners() {
             elements.sidebar.classList.remove('open');
         }
     });
-
-    // Theme toggle
-    elements.themeToggle.addEventListener('click', toggleTheme);
 
     // TOC toggle
     elements.tocToggle.addEventListener('click', toggleToc);
@@ -331,7 +305,7 @@ async function loadChapter(chapterId, index) {
         updateNavigationButtons();
         
         // Scroll to top
-        elements.chapterContent.parentElement.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'instant' });
         
         // Generate chapter TOC
         generateChapterToc();

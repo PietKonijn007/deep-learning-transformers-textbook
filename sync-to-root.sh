@@ -39,6 +39,9 @@ else
 fi
 echo -e "${GREEN}   ✓ HTML files copied${NC}"
 
+# Copy the shared style and theme switch
+cp nodejs-version/public/styles.css nodejs-version/public/theme.js .
+
 # Copy JavaScript files
 echo -e "${BLUE}📜 Copying JavaScript files...${NC}"
 if [ -f "nodejs-version/public/deeptech-app.js" ]; then
